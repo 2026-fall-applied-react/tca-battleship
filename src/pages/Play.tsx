@@ -139,7 +139,7 @@ export const Play: React.FC<PlayProps> = ({
             </div>
 
             <p className="mt-6 mb-2 text-sm opacity-70">Game over? Pick the winner:</p>
-            <div className="grid grid-cols-2 gap-3 lg:w-[28rem]">
+            <div className="grid grid-cols-2 gap-3 lg:w-md">
                 {
                     currentPlayers.map(
                         x => (

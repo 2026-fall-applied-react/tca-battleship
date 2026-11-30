@@ -39,7 +39,7 @@ export const WinCelebration: React.FC<WinCelebrationProps> = ({
         }
         <div className="trophy-pop text-8xl" aria-hidden="true">🏆</div>
         <p className="text-sm uppercase tracking-[0.3em] opacity-70">Victory</p>
-        <h2 className="font-serif text-5xl text-primary px-4 break-words">{winner}</h2>
+        <h2 className="font-serif text-5xl text-primary px-4 wrap-break-word">{winner}</h2>
         <p className="opacity-70">Fleet sunk. Well played!</p>
         <button className="btn btn-primary btn-lg mt-2" onClick={onContinue}>
             Continue
