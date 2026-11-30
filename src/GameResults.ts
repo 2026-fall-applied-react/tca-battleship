@@ -105,6 +105,53 @@ export const getLeaderboard = (
     )
 ;
 
+export type PlayerStreaks = {
+    // the player's results, oldest first: true = win, false = loss
+    results: boolean[];
+    // the streak they are on right now, e.g. 3 wins in a row
+    currentCount: number;
+    currentIsWin: boolean;
+    bestWinStreak: number;
+};
+
+export const getPlayerStreaks = (
+    games: GameResult[],
+    player: string,
+): PlayerStreaks => {
+
+    // games are saved oldest first, so the results are too
+    const results = games
+        .filter(
+            x => x.players.includes(player)
+        )
+        .map(
+            x => x.winner === player
+        );
+
+    let bestWinStreak = 0;
+    let run = 0;
+    results.forEach(
+        won => {
+            run = won ? run + 1 : 0;
+            bestWinStreak = Math.max(bestWinStreak, run);
+        }
+    );
+
+    // walk backwards from the newest game while the result stays the same
+    const last = results[results.length - 1];
+    let currentCount = 0;
+    for (let i = results.length - 1; i >= 0 && results[i] === last; i--) {
+        currentCount++;
+    }
+
+    return {
+        results,
+        currentCount,
+        currentIsWin: last === true,
+        bestWinStreak,
+    };
+};
+
 export const getGeneralFacts = (
     games: GameResult[],
 ): GeneralFacts => {

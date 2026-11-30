@@ -1,8 +1,11 @@
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { NavLink, Outlet } from 'react-router';
+// import {useLocation} from 'react-router';
 import type { Theme } from '../GameResults';
 // import { RadarSweep } from './RadarSweep';
-import { ImageSweep } from './ImageSweep';
+// import { ImageSweep } from './ImageSweep';
 import SonarPing from './SonarPing';
+import { ShipLogo } from './ShipLogo';
+import { APP_TITLE } from '../pages/Home';
 
 
 type LayoutProps = {
@@ -12,7 +15,10 @@ type LayoutProps = {
 };
 
 const linkClassName = ({ isActive }: { isActive: boolean }) => (
-    isActive ? 'font-bold underline text-primary' : ''
+    // min-h-11 (44px) keeps the links easy to tap on a phone
+    `flex min-h-11 items-center rounded-lg px-4 ${
+        isActive ? 'font-bold bg-primary text-primary-content' : 'hover:bg-base-200'
+    }`
 );
 
 
@@ -21,7 +27,7 @@ export const Layout: React.FC<LayoutProps> = ({
     theme,
     onToggleTheme,
 }) => {
-    const { pathname } = useLocation();
+    // const { pathname } = useLocation();
 
     return (
         <>
@@ -30,7 +36,19 @@ export const Layout: React.FC<LayoutProps> = ({
                 {/* three columns: empty | title | toggle, so the title stays centered */}
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center px-3 pt-3">
                     <span />
-                    <p className="text-2xl sm:text-3xl font-serif text-center">{title}</p>
+                    {
+                        // the app name gets the full ship banner; other pages get a plain title
+                        title === APP_TITLE
+                            ? (
+                                <div className="flex flex-col items-center">
+                                    <ShipLogo className="w-28 sm:w-36 text-primary" />
+                                    <p className="text-2xl sm:text-3xl font-serif text-center uppercase tracking-[0.2em] leading-tight">
+                                        {title}
+                                    </p>
+                                </div>
+                            )
+                            : <p className="text-2xl sm:text-3xl font-serif text-center">{title}</p>
+                    }
 
                     {/* daisyUI "swap": shows one icon when the box is unchecked
                         and the other when it's checked. Checked = dark. */}
@@ -62,16 +80,16 @@ export const Layout: React.FC<LayoutProps> = ({
                     </label>
                 </div>
 
-                <nav className="flex justify-center gap-6 p-3">
-                    <NavLink to="/" className={linkClassName}>Home</NavLink>
-                    <NavLink to="/setup" className={linkClassName}>Setup</NavLink>
-                    <NavLink to="/play" className={linkClassName}>Play</NavLink>
+                <nav className="flex justify-center                 gap-2 p-3">
+                                    <NavLink to="/" className={linkClassName}>🏠 Home</NavLink>
+                                    <NavLink to="/setup" className={linkClassName}>⚙️ Setup</NavLink>
+                                    <NavLink to="/play" className={linkClassName}>🎯 Play</NavLink>
                 </nav>
             </div>
             <div className="p-3">
-                {/* <Outlet /> */}
-                <div key={pathname} className="page-reveal"><Outlet /></div>
-                <ImageSweep />
+                <Outlet />
+                {/* <div key={pathname} className="page-reveal"><Outlet /></div> */}
+                {/* <ImageSweep /> */}
                 <SonarPing />
                 {/* <RadarSweep /> */}
             </div>

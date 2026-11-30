@@ -4,6 +4,9 @@ import type { GameResult, GeneralFacts, LeaderboardEntry } from "../GameResults"
 
 export const APP_TITLE = "Battleship Companion";
 
+// shown instead of a number for the top three leaderboard spots
+const medals = ["🥇", "🥈", "🥉"];
+
 type HomeProps = {
     leaderboard: LeaderboardEntry[];
     generalFacts: GeneralFacts;
@@ -23,7 +26,7 @@ export const Home: React.FC<HomeProps> = ({
     //
     useEffect(
         () => setTitle(APP_TITLE),
-        [],
+        [setTitle],
     );
 
     const nav = useNavigate();
@@ -54,30 +57,25 @@ export const Home: React.FC<HomeProps> = ({
                 <h2 className="text-xl font-bold text-primary font-serif px-3 pb-2">
                     General
                 </h2>
-                <div className="overflow-x-auto">
-                    <table className="table table-zebra">
-                        <tbody>
-                            <tr>
-                                <td>Last played</td>
-                                <th>{generalFacts.lastPlayed}</th>
-                            </tr>
-                            <tr>
-                                <td>Total games</td>
-                                <th>{generalFacts.totalGames}</th>
-                            </tr>
-
-                            <tr>
-                                <td>Shortest game</td>
-                                <th>{generalFacts.shortestGame}</th>
-                            </tr>
-                            <tr>
-                                <td>Longest game</td>
-                                <th>{generalFacts.longestGame}</th>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                {/* daisyUI "stats": a row of cards that stacks on small screens */}
+                <div className="stats stats-vertical sm:stats-horizontal w-full bg-base-200">
+                    <div className="stat">
+                        <div className="stat-title">Total games</div>
+                        <div className="stat-value text-primary">{generalFacts.totalGames}</div>
+                    </div>
+                    <div className="stat">
+                        <div className="stat-title">Shortest game</div>
+                        <div className="stat-value text-2xl">{generalFacts.shortestGame}</div>
+                    </div>
+                    <div className="stat">
+                        <div className="stat-title">Longest game</div>
+                        <div className="stat-value text-2xl">{generalFacts.longestGame}</div>
+                    </div>
+                    <div className="stat">
+                        <div className="stat-title">Last played</div>
+                        <div className="stat-value text-2xl">{generalFacts.lastPlayed}</div>
+                    </div>
+                </div>            </section>
 
             <section className="border-t-2 border-primary/40 py-3">
                 <h2 className="text-xl font-bold text-primary font-serif px-3 pb-2">
@@ -87,7 +85,7 @@ export const Home: React.FC<HomeProps> = ({
                     lb.length === 0
                         ? (
                             <p className="px-3 pb-2">
-                                Setup & play a game to see the leaderboard...
+                                Play your first game to start the leaderboard.
                             </p>
                         )
                         : (
@@ -95,6 +93,7 @@ export const Home: React.FC<HomeProps> = ({
                                 <table className="table table-zebra">
                                     <thead>
                                         <tr>
+                                            <th>#</th>
                                             <th>W</th>
                                             <th>L</th>
                                             <th>AVG</th>
@@ -105,8 +104,9 @@ export const Home: React.FC<HomeProps> = ({
                                     <tbody>
                                         {
                                             lb.map(
-                                                x => (
+                                                (x, i) => (
                                                     <tr key={x.player}>
+                                                        <td>{medals[i] ?? i + 1}</td>
                                                         <td>{x.wins}</td>
                                                         <td>{x.losses}</td>
                                                         <td>{x.avg.toFixed(3)}</td>
@@ -137,7 +137,7 @@ export const Home: React.FC<HomeProps> = ({
                     recentGames.length === 0
                         ? (
                             <p className="px-3 pb-2">
-                                Setup & play a game to see recent games...
+                                Finished games will show up here.
                             </p>
                         )
                         : (
@@ -167,6 +167,48 @@ export const Home: React.FC<HomeProps> = ({
                             </div>
                         )
                 }
+            </section>
+
+            <section className="border-t-2 border-primary/40 py-3">
+                <h2 className="text-xl font-bold text-primary font-serif px-3 pb-2">
+                    How to use
+                </h2>
+                {/* daisyUI "collapse": click a title to open it. The radio inputs
+                    sharing a name make it an accordion (one open at a time). */}
+                <div className="collapse collapse-arrow bg-base-200 rounded-none">
+                    <input type="radio" name="help" defaultChecked />
+                    <div className="collapse-title font-bold">Starting a game</div>
+                    <div className="collapse-content">
+                        <p>
+                            Open <b>Setup</b>, add or tick two players, then press the
+                            Play button. Names are remembered for next time.
+                        </p>
+                    </div>
+                </div>
+                <div className="collapse collapse-arrow bg-base-200 rounded-none">
+                    <input type="radio" name="help" />
+                    <div className="collapse-title font-bold">Playing</div>
+                    <div className="collapse-content">
+                        <p>
+                            This app tracks your shots in the real board game. Tap a
+                            square on the grid to cycle it through hit, miss and sunk.
+                            Use the fleet tracker to mark enemy ships sunk, and the
+                            heatmap hints at the best squares to try next. When the game
+                            ends, press the winner's button.
+                        </p>
+                    </div>
+                </div>
+                <div className="collapse collapse-arrow bg-base-200 rounded-none">
+                    <input type="radio" name="help" />
+                    <div className="collapse-title font-bold">Stats and streaks</div>
+                    <div className="collapse-content">
+                        <p>
+                            Finished games feed the leaderboard. Tap a player's name to see
+                            their record, current streak (W = wins in a row, L = losses in
+                            a row), best win streak and last five results.
+                        </p>
+                    </div>
+                </div>
             </section>
         </div>
     );

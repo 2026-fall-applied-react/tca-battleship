@@ -255,6 +255,9 @@ if (!themeLoaded) {
                 leaderboard={
                   getLeaderboard(gameResults)
                 }
+                gameResults={
+                  gameResults
+                }
                 setTitle={
                   setTitle
                 }

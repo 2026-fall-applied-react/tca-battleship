@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { WinCelebration } from "../components/WinCelebration";
 import { useNavigate } from "react-router";
 import { BattleshipGrid, GridLegend } from "../components/BattleshipGrid";
 import { FleetTracker } from "../components/FleetTracker";
@@ -34,10 +35,34 @@ export const Play: React.FC<PlayProps> = ({
     //
     useEffect(
         () => setTitle("Play"),
-        [],
+        [setTitle],
     );
 
     const nav = useNavigate();
+
+    // pendingWinner: a winner button was pressed and we're asking "are you sure?"
+    // celebratingWinner: they said yes, so the celebration is showing
+    const [pendingWinner, setPendingWinner] = useState<string | null>(null);
+    const [celebratingWinner, setCelebratingWinner] = useState<string | null>(null);
+
+    // Saving the game clears the current players, so we wait until the
+    // celebration is over, then save and go home.
+    useEffect(
+        () => {
+            if (celebratingWinner === null) {
+                return;
+            }
+            const timer = setTimeout(
+                () => {
+                    onFinishGame(celebratingWinner);
+                    nav('/');
+                },
+                4000,
+            );
+            return () => clearTimeout(timer);
+        },
+        [celebratingWinner, onFinishGame, nav],
+    );
 
     //
     // calculated state...
@@ -83,13 +108,17 @@ export const Play: React.FC<PlayProps> = ({
         <div
             className="flex flex-col"
         >
-            <h2 className="text-xl font-bold text-primary font-serif pb-3">
-                {currentPlayers.join(" vs ")}
-            </h2>
-            <div className="flex flex-wrap gap-8">
-                <div>
-                    <h2 className="text-xl font-bold text-primary font-serif pb-2">Your shots</h2>
-
+            <div className="flex items-center justify-between pb-3">
+                <h2 className="text-xl font-bold text-primary font-serif">
+                    {currentPlayers.join(" vs ")}
+                </h2>
+                <span className="badge badge-primary badge-lg">
+                    {remainingShips.length} / {FLEET.length} afloat
+                </span>
+            </div>
+            {/* one column on phones; board and side panel sit together on wide screens */}
+            <div className="grid gap-6 lg:grid-cols-[auto_20rem] lg:items-start">
+                <div className="w-full max-w-md mx-auto lg:mx-0">
                     <BattleshipGrid
                         grid={grid}
                         onCellClick={onCellClick}
@@ -98,7 +127,7 @@ export const Play: React.FC<PlayProps> = ({
                     <GridLegend />
                 </div>
 
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-4">
                     <FleetTracker
                         fleetStatus={fleetStatus}
                         onToggleSunk={onToggleSunk}
@@ -109,26 +138,69 @@ export const Play: React.FC<PlayProps> = ({
                 </div>
             </div>
 
-            <div className="flex flex-col mt-6">
+            <p className="mt-6 mb-2 text-sm opacity-70">Game over? Pick the winner:</p>
+            <div className="grid grid-cols-2 gap-3 lg:w-[28rem]">
                 {
                     currentPlayers.map(
                         x => (
                             <button
                                 key={x}
-                                className="btn btn-primary btn-lg mt-3 w-full lg:w-64"
+                                className="btn btn-primary btn-lg"
                                 onClick={
-                                    () => {
-                                        onFinishGame(x);
-                                        nav('/');
-                                    }
+                                    () => setPendingWinner(x)
                                 }
                             >
-                                {x} Won
+                                🏆 {x}
                             </button>
                         )
                     )
                 }
             </div>
+
+            {/* daisyUI modal: "open" shows it. Cancel just clears pendingWinner. */}
+            <dialog className={`modal ${pendingWinner !== null ? "modal-open" : ""}`}>
+                <div className="modal-box">
+                    <h3 className="font-serif text-2xl text-primary">
+                        Confirm the winner
+                    </h3>
+                    <p className="py-4">
+                        Did <b>{pendingWinner}</b> win? This ends the game and saves the result.
+                    </p>
+                    <div className="modal-action">
+                        <button
+                            className="btn"
+                            onClick={() => setPendingWinner(null)}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            className="btn btn-primary"
+                            onClick={
+                                () => {
+                                    setCelebratingWinner(pendingWinner);
+                                    setPendingWinner(null);
+                                }
+                            }
+                        >
+                            Yes, {pendingWinner} won
+                        </button>
+                    </div>
+                </div>
+            </dialog>
+
+            {
+                celebratingWinner !== null && (
+                    <WinCelebration
+                        winner={celebratingWinner}
+                        onContinue={
+                            () => {
+                                onFinishGame(celebratingWinner);
+                                nav('/');
+                            }
+                        }
+                    />
+                )
+            }
         </div>
     );
 };

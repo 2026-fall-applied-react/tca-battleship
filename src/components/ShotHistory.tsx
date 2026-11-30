@@ -19,8 +19,13 @@ export const ShotHistory: React.FC<ShotHistoryProps> = ({
     );
 
     return (
-        <div className="w-full sm:w-64">
-            <h2 className="text-xl font-bold text-primary font-serif pb-2">Shot history</h2>
+        // collapsed by default so it doesn't push the board and fleet around
+        <div className="collapse collapse-arrow bg-base-200 w-full">
+            <input type="checkbox" aria-label="Show shot history" />
+            <div className="collapse-title text-xl font-bold text-primary font-serif">
+                Shot history ({shotLog.length})
+            </div>
+            <div className="collapse-content">
             {
                 newestFirst.length === 0
                     ? <p className="px-3">No shots yet.</p>
@@ -44,6 +49,7 @@ export const ShotHistory: React.FC<ShotHistoryProps> = ({
                         </div>
                     )
             }
+            </div>
         </div>
     );
 };

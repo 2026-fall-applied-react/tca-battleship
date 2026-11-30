@@ -150,3 +150,29 @@ h1, h2, .font-serif { font-family: var(--font-serif); font-weight: 400; }
 }
 /* people who ask their OS for less motion get no animation */
 @media (prefers-reduced-motion: reduce) { .sonar-ring { display: none; } }
+
+
+/* Win celebration: confetti falls from above the screen, trophy pops in */
+.confetti {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes confetti-fall {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(110vh) rotate(720deg); }
+}
+.trophy-pop { animation: trophy-pop 600ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes trophy-pop {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .trophy-pop { animation: none; }
+}

@@ -31,7 +31,7 @@ export const Setup: React.FC<SetupProps> = ({
 
     useEffect(
         () => setTitle("Setup"),
-        [],
+        [setTitle],
     );
 
     const nav = useNavigate();
@@ -128,14 +128,24 @@ export const Setup: React.FC<SetupProps> = ({
                 </button>
             </div>
             {
+                availablePlayers.length === 0 && (
+                    <p className="mb-3 opacity-70">
+                        Add the two admirals above to get started.
+                    </p>
+                )
+            }
+            {
                 availablePlayers.map(
                     x => (
                         <p
                             key={x.name}
-                            className="my-3"
+                            className="my-2 w-full lg:w-64"
                         >
+                            {/* the whole row is tappable and highlights when chosen */}
                             <label
-                                className="text-lg"
+                                className={`flex min-h-14 items-center rounded-lg border-2 px-3 text-lg cursor-pointer ${
+                                    x.checked ? "border-primary bg-primary/10" : "border-base-300"
+                                }`}
                             >
                                 <input
                                     type="checkbox"
