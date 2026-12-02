@@ -21,6 +21,11 @@ export const WinCelebration: React.FC<WinCelebrationProps> = ({
         className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-base-100/90 text-center overflow-hidden"
     >
         {
+            // Generate a collection of confetti elements using a range of positions, colors,
+            // animation durations, and delays to create a dynamic and visually diverse falling effect.
+            // Each confetti piece is styled individually with a unique left position (based on modulo),
+            // color (cycling through the defined palette), animation duration (varying by index),
+            // and animation delay (varying by index) to ensure a staggered, natural fall.
             Array.from(
                 { length: CONFETTI_COUNT },
                 (_, i) => (
