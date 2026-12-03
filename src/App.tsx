@@ -6,6 +6,8 @@ import {
 } from 'react-router'
 
 import { useEffect, useState } from 'react'
+import localforage from 'localforage'
+import { saveGameToCloud } from './tca-cloud-api'
 
 import { APP_TITLE, Home } from './pages/Home'
 import { Setup } from './pages/Setup'
@@ -93,6 +95,24 @@ const App = () => {
     [theme],
   );
 
+  const [emailForCloudApi, setEmailForCloudApi] = useState('');
+
+  useEffect(
+    () => {
+      let ignore = false;
+      localforage.getItem<string>('email').then(
+        saved => { if (!ignore) setEmailForCloudApi(saved ?? ''); }
+      );
+      return () => { ignore = true; };
+    },
+    [],
+  );
+
+  const saveEmail = async (email: string) => {
+    await localforage.setItem('email', email);
+    setEmailForCloudApi(email);
+  };
+
  //helper funcs
   const toggleTheme = () => setTheme(
     current => current === 'light' ? 'dark' : 'light'
@@ -135,21 +155,31 @@ const App = () => {
     })
   );
 
-  const finishGame = (winner: string) => {
-    setGameResults(
-      [
-        ...gameResults,
-        {
-          winner,
-          players: currentPlayers,
-          start: gameStart,
-          end: new Date().toISOString(),
-        },
-      ]
-    );
+  const finishGame = async (winner: string) => {
+    const newGameResult: GameResult = {
+      winner,
+      players: currentPlayers,
+      start: gameStart,
+      end: new Date().toISOString(),
+    };
+
+    try {
+      if (emailForCloudApi.length > 0) {
+        await saveGameToCloud(
+          emailForCloudApi,
+          'tca-battleship-26f',
+          newGameResult.end,
+          newGameResult,
+        );
+      }
+    }
+    catch (error) {
+      console.error(error);
+    }
+
+    setGameResults([...gameResults, newGameResult]);
     setCurrentPlayers([]);
   };
-
   useEffect(
   () => {
     if (themeLoaded) {
@@ -177,6 +207,12 @@ if (!themeLoaded) {
               }
               onToggleTheme={
                 toggleTheme
+              }
+              email={
+                emailForCloudApi
+              }
+              onSaveEmail={
+                saveEmail
               }
             />
           }
@@ -267,6 +303,7 @@ if (!themeLoaded) {
         </Route>
       </Routes>
     </HashRouter>
+
   )
 }
 
