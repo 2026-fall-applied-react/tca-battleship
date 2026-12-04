@@ -84,7 +84,9 @@ const App = () => {
 
   // the game being played right now
   const [currentPlayers, setCurrentPlayers] = useLocalStorageState<string[]>(KEYS.currentPlayers, []);
+
   const [gameStart, setGameStart] = useLocalStorageState<string>(KEYS.gameStart, '');
+  
   const [grid, setGrid] = useLocalStorageState<Grid>(KEYS.grid, makeEmptyGrid);
   const [fleetStatus, setFleetStatus] = useLocalStorageState<FleetStatus>(KEYS.fleetStatus, makeInitialFleetStatus);
   const [shotLog, setShotLog] = useLocalStorageState<ShotLogEntry[]>(KEYS.shotLog, []);
