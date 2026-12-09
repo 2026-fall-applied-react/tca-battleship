@@ -7,7 +7,7 @@ import {
 
 import { useEffect, useState } from 'react'
 import localforage from 'localforage'
-import { saveGameToCloud } from './tca-cloud-api'
+import { saveGameToCloud, loadGamesFromCloud } from './tca-cloud-api'
 
 import { APP_TITLE, Home } from './pages/Home'
 import { Setup } from './pages/Setup'
@@ -108,6 +108,33 @@ const App = () => {
       return () => { ignore = true; };
     },
     [],
+  );
+
+  useEffect(
+    () => {
+      let ignore = false;
+
+      const loadGameResults = async () => {
+        try {
+          const cloudResults = await loadGamesFromCloud(
+            emailForCloudApi,
+            'tca-battleship-26f',
+          );
+
+          if (!ignore && cloudResults) {
+            setGameResults(cloudResults);
+          }
+        }
+        catch (error) {
+          console.error(error);
+        }
+      };
+
+      loadGameResults();
+      return () => { ignore = true; };
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [emailForCloudApi],
   );
 
   const saveEmail = async (email: string) => {
