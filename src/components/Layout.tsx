@@ -4,7 +4,6 @@ import type { Theme } from '../GameResults';
 // import { RadarSweep } from './RadarSweep';
 // import { ImageSweep } from './ImageSweep';
 import SonarPing from './SonarPing';
-import { ShipLogo } from './ShipLogo';
 import { APP_TITLE } from '../pages/Home';
 import { useRef, useState, useEffect } from 'react';
 
@@ -52,7 +51,6 @@ export const Layout: React.FC<LayoutProps> = ({
                         title === APP_TITLE
                             ? (
                                 <div className="flex flex-col items-center">
-                                    <ShipLogo className="w-28 sm:w-36 text-primary" />
                                     <p className="text-2xl sm:text-3xl font-serif text-center uppercase tracking-[0.2em] leading-tight">
                                         {title}
                                     </p>
